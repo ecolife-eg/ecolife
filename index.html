@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoLife | تسجيل الدخول</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0b2e13 0%, #1b5e20 50%, #2e7d32 100%);
+      display: flex; justify-content: center; align-items: center; padding: 20px;
+    }
+    .card {
+      width: 100%; max-width: 430px; background: #ffffff; border-radius: 26px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45); overflow: hidden;
+    }
+    .header {
+      background: linear-gradient(135deg, #144d19, #388e3c);
+      color: #ffffff; text-align: center; padding: 30px 20px;
+    }
+    .logo {
+      width: 66px; height: 66px; background: rgba(255,255,255,0.18);
+      border: 2px solid rgba(255,255,255,0.45); border-radius: 20px;
+      margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 34px;
+    }
+    .header h1 { font-size: 26px; font-weight: 900; }
+    .header p { font-size: 13px; opacity: 0.9; margin-top: 4px; }
+    .body { padding: 26px 28px; }
+    .title { font-size: 20px; font-weight: 800; color: #1b5e20; text-align: center; margin-bottom: 18px; }
+    .group { margin-bottom: 15px; }
+    .group label { display: block; font-size: 13.5px; font-weight: 700; color: #132a17; margin-bottom: 6px; }
+    .group input {
+      width: 100%; padding: 13px 15px; border: 2px solid #cce3ce; border-radius: 12px;
+      font-size: 15px; font-weight: 600; background: #f7fbf7; outline: none; transition: 0.2s;
+    }
+    .group input:focus { border-color: #2e7d32; background: #fff; box-shadow: 0 0 0 4px rgba(46,125,50,0.15); }
+    .btn-main {
+      width: 100%; padding: 14px; background: linear-gradient(135deg, #1b5e20, #388e3c);
+      color: #fff; border: none; border-radius: 12px; font-size: 17px; font-weight: 800;
+      cursor: pointer; margin-top: 6px; box-shadow: 0 8px 20px rgba(27,94,32,0.3);
+    }
+    .btn-main:hover { opacity: 0.95; }
+    .divider { border-bottom: 1.5px solid #e2eee3; margin: 22px 0 18px; }
+    .links-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .nav-btn {
+      display: block; text-align: center; text-decoration: none; padding: 12px 8px;
+      background: #e8f5e9; border: 1.5px solid #b9dfb9; border-radius: 12px;
+      color: #1b5e20; font-size: 14px; font-weight: 800; transition: 0.2s;
+    }
+    .nav-btn:hover { background: #d4ecd5; border-color: #2e7d32; }
+    #msgBox {
+      padding: 10px; border-radius: 10px; margin-bottom: 14px; text-align: center;
+      font-weight: 700; font-size: 13.5px; display: none; background: #ffebee; color: #c62828;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="header">
+      <div class="logo">🌱</div>
+      <h1>EcoLife | إيكو لايف</h1>
+      <p>منصة الزراعة الذكية وحماية البيئة</p>
+    </div>
+
+    <div class="body">
+      <h2 class="title">تسجيل الدخول</h2>
+      <div id="msgBox"></div>
+
+      <div class="group">
+        <label>البريد الإلكتروني (Email)</label>
+        <input type="email" id="loginEmail" placeholder="example@ecolife.com" dir="ltr" style="text-align: right;">
+      </div>
+
+      <div class="group">
+        <label>كلمة المرور (Password)</label>
+        <input type="password" id="loginPass" placeholder="••••••••" dir="ltr" style="text-align: right;">
+      </div>
+
+      <button type="button" class="btn-main" id="btnLogin">تسجيل الدخول 🌿</button>
+
+      <div class="divider"></div>
+
+      <div class="links-grid">
+        <a href="signup.html" class="nav-btn">إنشاء حساب جديد</a>
+        <a href="forgot.html" class="nav-btn">استعادة الباسورد</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("btnLogin").onclick = async function () {
+      const email = document.getElementById("loginEmail").value;
+      const password = document.getElementById("loginPass").value;
+      const msgBox = document.getElementById("msgBox");
+
+      if (!email || !password) {
+        msgBox.textContent = "❌ من فضلك اكتب الإيميل والباسورد!";
+        msgBox.style.display = "block";
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (!data.ok) {
+          msgBox.textContent = data.msg;
+          msgBox.style.display = "block";
+        } else {
+          sessionStorage.setItem("ECOLIFE_USER", JSON.stringify(data));
+          window.location.href = "home.html";
+        }
+      } catch (e) {
+        msgBox.textContent = "⚠️ تأكد من تشغيل سيرفر بايثون (python app.py) في VS Code!";
+        msgBox.style.display = "block";
+      }
+    };
+  </script>
+
+</body>
+</html>

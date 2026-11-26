@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoLife | إنشاء حساب جديد</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0b2e13 0%, #1b5e20 50%, #2e7d32 100%);
+      display: flex; justify-content: center; align-items: center; padding: 20px;
+    }
+    .card {
+      width: 100%; max-width: 430px; background: #ffffff; border-radius: 26px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45); overflow: hidden;
+    }
+    .header {
+      background: linear-gradient(135deg, #144d19, #388e3c);
+      color: #ffffff; text-align: center; padding: 28px 20px;
+    }
+    .header h1 { font-size: 24px; font-weight: 900; }
+    .body { padding: 26px 28px; }
+    .group { margin-bottom: 15px; }
+    .group label { display: block; font-size: 13.5px; font-weight: 700; color: #132a17; margin-bottom: 6px; }
+    .group input {
+      width: 100%; padding: 13px 15px; border: 2px solid #cce3ce; border-radius: 12px;
+      font-size: 15px; font-weight: 600; background: #f7fbf7; outline: none;
+    }
+    .group input:focus { border-color: #2e7d32; background: #fff; }
+    .btn-main {
+      width: 100%; padding: 14px; background: linear-gradient(135deg, #1b5e20, #388e3c);
+      color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 800;
+      cursor: pointer; margin-top: 6px;
+    }
+    .btn-back {
+      display: block; text-align: center; text-decoration: none; width: 100%;
+      padding: 11px; margin-top: 12px; border: 1.5px solid #cce3ce; border-radius: 12px;
+      color: #4a634e; font-size: 14px; font-weight: 700;
+    }
+    #msgBox {
+      padding: 10px; border-radius: 10px; margin-bottom: 14px; text-align: center;
+      font-weight: 700; font-size: 13.5px; display: none; background: #ffebee; color: #c62828;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="header">
+      <h1>🌱 إنشاء حساب جديد</h1>
+    </div>
+
+    <div class="body">
+      <div id="msgBox"></div>
+
+      <div class="group">
+        <label>البريد الإلكتروني (Email)</label>
+        <input type="email" id="regEmail" placeholder="name@ecolife.com" dir="ltr" style="text-align: right;">
+      </div>
+
+      <div class="group">
+        <label>الباسورد الجديد (Password)</label>
+        <input type="password" id="regPass" placeholder="اكتب الباسورد الجديد" dir="ltr" style="text-align: right;">
+      </div>
+
+      <div class="group">
+        <label>رقم التليفون (Phone Number)</label>
+        <input type="tel" id="regPhone" placeholder="01xxxxxxxxx" dir="ltr" style="text-align: right;">
+      </div>
+
+      <button type="button" class="btn-main" id="btnSaveAccount">حفظ الحساب والرجوع للرئيسية ✅</button>
+      <a href="index.html" class="btn-back">العودة لتسجيل الدخول</a>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("btnSaveAccount").onclick = async function () {
+      const email = document.getElementById("regEmail").value;
+      const password = document.getElementById("regPass").value;
+      const phone = document.getElementById("regPhone").value;
+      const msgBox = document.getElementById("msgBox");
+
+      if (!email || !password || !phone) {
+        msgBox.textContent = "❌ اكتب الإيميل والباسورد ورقم التليفون!";
+        msgBox.style.display = "block";
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, phone })
+        });
+        const data = await res.json();
+
+        if (!data.ok) {
+          msgBox.textContent = data.msg;
+          msgBox.style.display = "block";
+        } else {
+          alert(data.msg);
+          window.location.href = "index.html";
+        }
+      } catch (e) {
+        msgBox.textContent = "⚠️ تأكد من تشغيل سيرفر بايثون (python app.py) في VS Code!";
+        msgBox.style.display = "block";
+      }
+    };
+  </script>
+
+</body>
+</html>
